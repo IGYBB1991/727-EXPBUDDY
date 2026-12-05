@@ -1,5 +1,5 @@
 import { CalendarClock, ChevronRight, PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 import { Link } from "@/app/router";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,9 @@ import { addDays, monthLabel, monthStart } from "@/lib/dates";
 import { formatDate, formatMoney, todayInSingapore } from "@/lib/format";
 import { toCents } from "@/lib/money";
 import { donutSlices } from "./donut-data";
-import { SpendingDonut } from "./spending-donut";
+
+// The chart library is big, so it loads separately, after the numbers.
+const SpendingDonut = lazy(() => import("./spending-donut").then((m) => ({ default: m.SpendingDonut })));
 
 export function HomePage() {
   const today = todayInSingapore();
@@ -161,7 +163,9 @@ function WhereItWent({ summary }: { summary: BudgetSummary }) {
             <Button onClick={sheet.openAdd}>Add an expense</Button>
           </div>
         ) : (
-          <SpendingDonut slices={slices} total={summary.totalSpent} />
+          <Suspense fallback={<Skeleton className="h-44" />}>
+            <SpendingDonut slices={slices} total={summary.totalSpent} />
+          </Suspense>
         )}
       </CardContent>
     </Card>

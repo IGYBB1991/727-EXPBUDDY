@@ -1,21 +1,31 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 
 import { AppShell } from "@/app/app-shell";
 import { useRoute } from "@/app/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToastProvider } from "@/components/ui/toast";
-import { BudgetsPage } from "@/features/budgets/budgets-page";
 import { makeSendLink } from "@/features/auth/send-link";
 import { SignInPage } from "@/features/auth/sign-in-page";
 import { useSession } from "@/features/auth/use-session";
 import { HomePage } from "@/features/home/home-page";
-import { RecurringPage } from "@/features/recurring/recurring-page";
-import { SettingsPage } from "@/features/settings/settings-page";
 import { ExpenseSheetProvider } from "@/features/transactions/expense-sheet";
-import { TransactionsPage } from "@/features/transactions/transactions-page";
 import type { Db } from "@/lib/supabase";
+
+// Each screen except Home loads when first opened, so the app starts faster.
+const TransactionsPage = lazy(() =>
+  import("@/features/transactions/transactions-page").then((m) => ({ default: m.TransactionsPage })),
+);
+const BudgetsPage = lazy(() =>
+  import("@/features/budgets/budgets-page").then((m) => ({ default: m.BudgetsPage })),
+);
+const RecurringPage = lazy(() =>
+  import("@/features/recurring/recurring-page").then((m) => ({ default: m.RecurringPage })),
+);
+const SettingsPage = lazy(() =>
+  import("@/features/settings/settings-page").then((m) => ({ default: m.SettingsPage })),
+);
 
 export function App({ client }: { client: Db | null }) {
   if (!client) return <MissingSettings />;
@@ -51,7 +61,9 @@ function SignedInGate({ client }: { client: Db }) {
   return (
     <ExpenseSheetProvider>
       <AppShell email={email} onSignOut={signOut}>
-        <Screen email={email} onSignOut={signOut} />
+        <Suspense fallback={<ScreenSkeleton />}>
+          <Screen email={email} onSignOut={signOut} />
+        </Suspense>
       </AppShell>
     </ExpenseSheetProvider>
   );
@@ -71,6 +83,16 @@ function Screen({ email, onSignOut }: { email: string; onSignOut: () => void }) 
     default:
       return <HomePage />;
   }
+}
+
+function ScreenSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-40" />
+      <Skeleton className="h-64" />
+    </div>
+  );
 }
 
 function MissingSettings() {
