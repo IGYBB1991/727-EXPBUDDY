@@ -1,4 +1,4 @@
-# Spend: expense & budget tracker
+# ExpBuddy: expense & budget tracker
 
 A mobile-first web app for logging spending in seconds and seeing, at a glance,
 how much you've spent this month, how much is left, and whether you're on track.

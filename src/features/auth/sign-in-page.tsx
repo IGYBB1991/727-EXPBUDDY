@@ -35,7 +35,7 @@ export function SignInPage({ sendLink }: { sendLink: SendLink }) {
           <div className="bg-primary/10 text-primary mb-2 flex size-12 items-center justify-center rounded-full">
             {sentTo ? <Mail aria-hidden className="size-6" /> : <Wallet aria-hidden className="size-6" />}
           </div>
-          <CardTitle className="text-xl">{sentTo ? "Check your email" : "Sign in to Spend"}</CardTitle>
+          <CardTitle className="text-xl">{sentTo ? "Check your email" : "Sign in to ExpBuddy"}</CardTitle>
           <CardDescription>
             {sentTo ? (
               <>

@@ -15,7 +15,7 @@ export function HomePage({ email, onSignOut }: { email: string; onSignOut: () =>
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-4">
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold">Spend</h1>
+          <h1 className="text-xl font-semibold">ExpBuddy</h1>
           <p className="text-muted-foreground truncate text-sm">Signed in as {email}</p>
         </div>
         <Button variant="outline" onClick={onSignOut}>
