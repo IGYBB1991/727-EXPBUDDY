@@ -1,11 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CircleAlert, Wallet } from "lucide-react";
+import { CalendarClock, CircleAlert } from "lucide-react";
 import { useMemo } from "react";
 
 import { AppShell } from "@/app/app-shell";
 import { useRoute } from "@/app/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToastProvider } from "@/components/ui/toast";
+import { BudgetsPage } from "@/features/budgets/budgets-page";
 import { makeSendLink } from "@/features/auth/send-link";
 import { SignInPage } from "@/features/auth/sign-in-page";
 import { useSession } from "@/features/auth/use-session";
@@ -62,13 +63,7 @@ function Screen({ email, onSignOut }: { email: string; onSignOut: () => void }) 
     case "/transactions":
       return <TransactionsPage />;
     case "/budgets":
-      return (
-        <ComingSoon
-          title="Budgets"
-          icon={Wallet}
-          text="Monthly budgets per category arrive in the next phase."
-        />
-      );
+      return <BudgetsPage />;
     case "/recurring":
       return (
         <ComingSoon
