@@ -354,6 +354,15 @@ export type Database = {
           },
         ];
       };
+      recurring_last_posted: {
+        Row: {
+          last_posted: string | null;
+          recurring_rule_id: string | null;
+          times_posted: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
       category_month_spend: {
