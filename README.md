@@ -5,7 +5,7 @@ how much you've spent this month, how much is left, and whether you're on track.
 Singapore dollars, Singapore time.
 
 Built with React, Vite, Tailwind and Supabase, hosted on Vercel. It's being
-built in phases (see the spec). So far: **Phase 3, budgets and the dashboard**.
+built in phases (see the spec). So far: **Phase 4, recurring expenses**.
 You can sign in with an emailed link, add expenses in a few taps, find and edit them, and manage your categories and payment methods.
 You can also set a monthly budget per category (with optional rollover) and see this month's spending, what's left, a daily allowance and a comparison with last month on the Home screen.
 
@@ -16,6 +16,14 @@ How budgets work:
 - The daily allowance is what's left divided by the days left in the month, counting today.
 - With rollover on, what's left at the end of a month is added to the next month, and an overspend is taken off it. Rollover looks back at most 12 months.
 - The overall total on Home and Budgets counts only categories that have a budget. Spending in other categories is shown separately, so it can't make you look over budget.
+
+How recurring expenses work:
+
+- Repeat weekly, monthly, yearly, or every N days or months, from a start date until an optional end date. A monthly one on the 31st goes on the last day of shorter months (28 Feb, then 31 Mar).
+- "Add it automatically" ones are added by a job that runs every night. "Remind me" ones show on Home and Recurring with **Add it** and **Skip**.
+- A rule never adds the same date twice, however often the job runs. If the job misses a night, the next run catches up.
+- A start date in the past doesn't add old expenses: it starts from the next due date. Resuming a paused rule starts from today.
+- Editing a rule only changes future expenses. Deleting it keeps the expenses it already added.
 
 ---
 
@@ -64,10 +72,26 @@ repository secret** and add:
 | `SUPABASE_PROJECT_REF`  | The part of your Project URL before `.supabase.co`, e.g. `abcdxyz`                                              |
 | `SUPABASE_DB_PASSWORD`  | The database password you chose when creating the project                                                       |
 | `SUPABASE_ACCESS_TOKEN` | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) → **Generate new token** |
+| `CRON_SECRET`           | Any long random text you make up (a password generator is fine). It lets the nightly job add recurring expenses |
 
 Then open **Actions → Migrate database → Run workflow** once. After that it runs
 by itself. To check it worked, open **Table Editor** in Supabase: you should see
-`categories`, `transactions` and the other tables.
+`categories`, `transactions` and the other tables. The workflow also uploads the
+`post-recurring` Edge Function, which you'll see under **Edge Functions**.
+
+**Recurring expenses (once):** every night at 00:05 Singapore time the database
+calls `post-recurring` to add the recurring expenses that are due. It needs to
+know your project's address and the same `CRON_SECRET`. In Supabase open
+**SQL Editor**, paste this with your own values, and press **Run**:
+
+```sql
+select vault.create_secret('https://YOUR-PROJECT-REF.supabase.co', 'project_url');
+select vault.create_secret('THE SAME TEXT AS YOUR CRON_SECRET', 'cron_secret');
+```
+
+Until this is done, recurring expenses still work in the app (anything due on
+the day you save it is added straight away, and "remind me" ones always work),
+but automatic ones won't be added overnight.
 
 ### 5. First sign-in
 

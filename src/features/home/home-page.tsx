@@ -14,6 +14,7 @@ import type { BudgetSummary } from "@/features/budgets/summary";
 import { useCategories, usePaymentMethods } from "@/features/categories/api";
 import { CategoryBadge } from "@/features/categories/manage-categories";
 import { useUpcomingRecurring } from "@/features/recurring/api";
+import { DueReminder, ruleName } from "@/features/recurring/due-reminder";
 import { useTransactions } from "@/features/transactions/api";
 import { useExpenseSheet } from "@/features/transactions/expense-sheet";
 import { NO_FILTERS } from "@/features/transactions/model";
@@ -200,13 +201,18 @@ function UpcomingRecurring({ today }: { today: string }) {
         <ul className="divide-y border-t">
           {upcoming.data.map((r) => {
             const category = categories.data?.find((c) => c.id === r.category_id);
+            if (r.mode === "remind" && r.next_run_date <= today) {
+              return (
+                <li key={r.id}>
+                  <DueReminder rule={r} category={category} />
+                </li>
+              );
+            }
             return (
               <li key={r.id} className="flex items-center gap-3 px-5 py-3">
                 {category && <CategoryBadge category={category} />}
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">
-                    {r.note || category?.name || "Recurring"}
-                  </span>
+                  <span className="truncate text-sm font-medium">{ruleName(r, category)}</span>
                   <span className="text-muted-foreground text-xs">
                     {dueLabel(r.next_run_date, today)}
                     {r.mode === "remind" ? " · reminder" : " · added automatically"}

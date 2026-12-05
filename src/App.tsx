@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CircleAlert } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { useMemo } from "react";
 
 import { AppShell } from "@/app/app-shell";
@@ -11,7 +11,7 @@ import { makeSendLink } from "@/features/auth/send-link";
 import { SignInPage } from "@/features/auth/sign-in-page";
 import { useSession } from "@/features/auth/use-session";
 import { HomePage } from "@/features/home/home-page";
-import { ComingSoon } from "@/features/placeholder/coming-soon";
+import { RecurringPage } from "@/features/recurring/recurring-page";
 import { SettingsPage } from "@/features/settings/settings-page";
 import { ExpenseSheetProvider } from "@/features/transactions/expense-sheet";
 import { TransactionsPage } from "@/features/transactions/transactions-page";
@@ -65,13 +65,7 @@ function Screen({ email, onSignOut }: { email: string; onSignOut: () => void }) 
     case "/budgets":
       return <BudgetsPage />;
     case "/recurring":
-      return (
-        <ComingSoon
-          title="Recurring"
-          icon={CalendarClock}
-          text="Recurring expenses arrive in a later phase."
-        />
-      );
+      return <RecurringPage />;
     case "/settings":
       return <SettingsPage email={email} onSignOut={onSignOut} />;
     default:
