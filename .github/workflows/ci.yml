@@ -38,3 +38,17 @@ jobs:
           # Placeholder values: the build only needs them to exist.
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_ANON_KEY: placeholder
+
+  database:
+    # Starts a local Supabase, applies every migration from scratch and runs
+    # the Row Level Security tests in supabase/tests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - run: supabase db start
+      - name: RLS tests
+        run: supabase test db
