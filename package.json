@@ -1,5 +1,5 @@
 {
-  "name": "expense-budget-tracker",
+  "name": "expbuddy",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -11,7 +11,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:start": "supabase start -x studio,imgproxy,vector,logflare,edge-runtime,supavisor,realtime,storage-api",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts && prettier --write src/lib/database.types.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
@@ -45,6 +49,7 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^2.122.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
