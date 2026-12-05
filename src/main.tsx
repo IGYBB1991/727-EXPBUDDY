@@ -4,11 +4,11 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
 import { queryClient } from "./app/query-client";
-import { applySystemTheme } from "./app/theme";
+import { startTheme } from "./app/theme";
 import "./index.css";
 import { supabase } from "./lib/supabase";
 
-applySystemTheme();
+startTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -17,3 +17,11 @@ createRoot(document.getElementById("root")!).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// Offline support and "Add to Home Screen". Only in the built app, so
+// development always loads fresh code.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
