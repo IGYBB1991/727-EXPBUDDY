@@ -5,8 +5,17 @@ how much you've spent this month, how much is left, and whether you're on track.
 Singapore dollars, Singapore time.
 
 Built with React, Vite, Tailwind and Supabase, hosted on Vercel. It's being
-built in phases (see the spec). So far: **Phase 2, logging and finding expenses**.
+built in phases (see the spec). So far: **Phase 3, budgets and the dashboard**.
 You can sign in with an emailed link, add expenses in a few taps, find and edit them, and manage your categories and payment methods.
+You can also set a monthly budget per category (with optional rollover) and see this month's spending, what's left, a daily allowance and a comparison with last month on the Home screen.
+
+How budgets work:
+
+- A budget applies from the month you set it until you change it. Changing it in a later month doesn't touch earlier months.
+- Bars are green under 80%, amber from 80% to 100%, and red over 100%, always with the words "On track", "Close to limit" or "Over budget".
+- The daily allowance is what's left divided by the days left in the month, counting today.
+- With rollover on, what's left at the end of a month is added to the next month, and an overspend is taken off it. Rollover looks back at most 12 months.
+- The overall total on Home and Budgets counts only categories that have a budget. Spending in other categories is shown separately, so it can't make you look over budget.
 
 ---
 

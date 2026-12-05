@@ -21,3 +21,11 @@ export function dayLabel(isoDate: string, today: string): string {
   const month = new Intl.DateTimeFormat("en-SG", { month: "short", timeZone: "UTC" }).format(date);
   return `${weekday}, ${String(d).padStart(2, "0")} ${month} ${y}`;
 }
+
+// "December 2026" for any date in that month.
+export function monthLabel(isoDate: string): string {
+  const [y, m] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-SG", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y!, m! - 1, 1)),
+  );
+}
