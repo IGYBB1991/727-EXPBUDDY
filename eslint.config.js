@@ -13,9 +13,9 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks, "react-refresh": reactRefresh },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      // Feature files deliberately export hooks next to their provider
+      // components; fast refresh just reloads the page for those.
+      "react-refresh/only-export-components": "off",
     },
   },
-  // shadcn-style UI files export their variant helpers next to the component.
-  { files: ["src/components/ui/**"], rules: { "react-refresh/only-export-components": "off" } },
 );
