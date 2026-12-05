@@ -5,9 +5,11 @@ how much you've spent this month, how much is left, and whether you're on track.
 Singapore dollars, Singapore time.
 
 Built with React, Vite, Tailwind and Supabase, hosted on Vercel. It's being
-built in phases (see the spec). So far: **Phase 4, recurring expenses**.
+built in phases (see the spec), and all five are done.
 You can sign in with an emailed link, add expenses in a few taps, find and edit them, and manage your categories and payment methods.
 You can also set a monthly budget per category (with optional rollover) and see this month's spending, what's left, a daily allowance and a comparison with last month on the Home screen.
+
+It installs on your phone like an app: open it in Safari (iPhone: Share → **Add to Home Screen**) or Chrome (Android: menu → **Install app**). The installed icon has an "Add expense" shortcut on Android. Settings has your name, a Light / Dark / System switch, and **Export CSV** for Excel or Google Sheets.
 
 How budgets work:
 
@@ -131,6 +133,15 @@ npm run db:reset             # re-applies every migration from scratch
 npm run db:test              # Row Level Security tests in supabase/tests
 npm run db:types             # regenerates src/lib/database.types.ts after a schema change
 ```
+
+Smoke test (Playwright, with the local Supabase running and `.env.local` pointing at it):
+
+```bash
+E2E_SUPABASE_SECRET_KEY=<SECRET_KEY from `npx supabase status`> npm run e2e
+```
+
+It builds the app, signs in with a magic link, adds an expense and opens every
+tab. CI runs it on every pull request.
 
 Every schema change is a new file in `supabase/migrations/`. Never edit one
 that has already been applied.
