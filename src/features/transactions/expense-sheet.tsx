@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react";
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -32,7 +32,15 @@ export function useExpenseSheet(): ExpenseSheetApi {
 const LAST_METHOD = "last-payment-method";
 
 export function ExpenseSheetProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<SheetState>({ mode: "closed" });
+  // The "Add expense" shortcut on the installed app's icon opens /?add=1.
+  const [state, setState] = useState<SheetState>(() =>
+    new URLSearchParams(window.location.search).get("add") === "1" ? { mode: "add" } : { mode: "closed" },
+  );
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("add")) {
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    }
+  }, []);
   const [toDelete, setToDelete] = useState<Transaction | null>(null);
   const categories = useCategories();
   const methods = usePaymentMethods();

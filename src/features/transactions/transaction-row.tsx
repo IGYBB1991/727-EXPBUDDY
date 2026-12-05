@@ -101,7 +101,6 @@ export function TransactionRow({
             onDelete();
           }
         }}
-        aria-label={`${category?.name ?? "Expense"}, ${formatMoney(t.amount)}${t.note ? `, ${t.note}` : ""}. Tap to edit.`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
         className={cn(
           "bg-card focus-visible:ring-ring/50 relative flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left select-none focus-visible:ring-[3px] focus-visible:outline-none focus-visible:ring-inset",
@@ -118,6 +117,7 @@ export function TransactionRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{t.note || category?.name || "Expense"}</span>
           <span className="text-muted-foreground flex items-center gap-1 truncate text-xs">
+            {t.note ? <span className="sr-only">, </span> : null}
             {t.note ? category?.name : null}
             {t.note && paymentMethod ? " · " : null}
             {paymentMethod?.name}
@@ -125,6 +125,8 @@ export function TransactionRow({
           </span>
         </span>
         <span className="text-sm font-semibold tabular-nums">{formatMoney(t.amount)}</span>
+        {/* The visible text is the button's name; this tells screen reader users what it does. */}
+        <span className="sr-only">, tap to edit</span>
       </button>
     </li>
   );

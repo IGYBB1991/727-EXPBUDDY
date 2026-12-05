@@ -97,13 +97,13 @@ export function ManagePaymentMethods() {
                   aria-label="Name"
                   defaultValue={m.name}
                   maxLength={40}
-                  className="focus-visible:border-input h-11 min-w-0 flex-1 border-transparent bg-transparent shadow-none"
+                  className="focus-visible:border-input h-11 min-w-0 basis-full border-transparent bg-transparent shadow-none sm:flex-1 sm:basis-0"
                   onBlur={(e) => rename(m, e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                 />
                 <NativeSelect
                   aria-label={`Type of ${m.name}`}
-                  className="w-36"
+                  className="min-w-0 flex-1 sm:w-36 sm:flex-none"
                   value={m.kind}
                   onChange={(e) =>
                     update.mutate({ id: m.id, changes: { kind: e.target.value as PaymentMethod["kind"] } })

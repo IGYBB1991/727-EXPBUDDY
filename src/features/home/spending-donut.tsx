@@ -47,6 +47,7 @@ export function SpendingDonut({ slices, total }: { slices: Slice[]; total: numbe
             stroke="var(--card)"
             strokeWidth={2}
             isAnimationActive={false}
+            rootTabIndex={-1}
           >
             {slices.map((s) => (
               <Cell key={s.id} fill={s.color} />

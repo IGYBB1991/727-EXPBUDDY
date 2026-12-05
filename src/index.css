@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Dark mode follows the `dark` class on <html>, set from the system setting
-   (a manual toggle comes in Phase 5). */
+/* Dark mode follows the `dark` class on <html>: the system setting, or the
+   choice in Settings → Appearance (see src/app/theme.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
