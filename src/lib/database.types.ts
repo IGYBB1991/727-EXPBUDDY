@@ -356,7 +356,15 @@ export type Database = {
       };
     };
     Functions: {
-      [_ in never]: never;
+      category_month_spend: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          category_id: string;
+          month: string;
+          total: number;
+        }[];
+      };
+      spend_between: { Args: { p_from: string; p_to: string }; Returns: number };
     };
     Enums: {
       [_ in never]: never;
