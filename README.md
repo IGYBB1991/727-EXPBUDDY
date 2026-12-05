@@ -5,12 +5,12 @@ how much you've spent this month, how much is left, and whether you're on track.
 Singapore dollars, Singapore time.
 
 Built with React, Vite, Tailwind and Supabase, hosted on Vercel. It's being
-built in phases (see the spec); this is **Phase 0: setup**, so the app only
-shows a "setup is working" page for now.
+built in phases (see the spec). So far: **Phase 1, sign-in and database**.
+You can sign in with an emailed link and see your default categories.
 
 ---
 
-## Put it online (about 15 minutes, once)
+## Put it online (about 20 minutes, once)
 
 ### 1. Supabase (database and login)
 
@@ -24,8 +24,6 @@ shows a "setup is working" page for now.
    Never copy the **service_role / secret** key into the app or Vercel. It's only
    used later inside Supabase itself.
 
-Tables and login settings are added in Phase 1.
-
 ### 2. Vercel (hosting)
 
 1. Go to [vercel.com](https://vercel.com), sign in with GitHub, and click
@@ -37,10 +35,45 @@ Tables and login settings are added in Phase 1.
 From then on, every merge into `main` goes live automatically, and every pull
 request gets its own preview link.
 
+### 3. Supabase sign-in settings
+
+1. Open **Authentication → URL Configuration** and set **Site URL** to your
+   Vercel address. Add the same address under **Redirect URLs**.
+2. Optional: open **Authentication → Emails** if you'd like to change the wording of the
+   sign-in email. Supabase's built-in email only sends to people on your
+   Supabase team and a few emails an hour, which is fine for one person.
+
+### 4. Let GitHub set up the database for you
+
+The tables live in `supabase/migrations`. A GitHub workflow applies any new
+ones to your Supabase project each time `main` changes, once it has three
+secrets. In GitHub open **Settings → Secrets and variables → Actions → New
+repository secret** and add:
+
+| Name                    | Where to find it                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_PROJECT_REF`  | The part of your Project URL before `.supabase.co`, e.g. `abcdxyz`                                              |
+| `SUPABASE_DB_PASSWORD`  | The database password you chose when creating the project                                                       |
+| `SUPABASE_ACCESS_TOKEN` | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) → **Generate new token** |
+
+Then open **Actions → Migrate database → Run workflow** once. After that it runs
+by itself. To check it worked, open **Table Editor** in Supabase: you should see
+`categories`, `transactions` and the other tables.
+
+### 5. First sign-in
+
+Open your Vercel address, enter your email and tap **Email me a sign-in link**.
+Open the email and tap the link. Your 14 default categories should appear.
+
+Then, so strangers can't create accounts on your project, open
+**Authentication → Sign In / Providers** in Supabase and turn off
+**Allow new users to sign up**. You can still sign in.
+
 ### Checks
 
 Every push runs the **CI** workflow on GitHub (the **Actions** tab): lint,
-typecheck, tests and a build. A red ✗ on a pull request means something needs
+typecheck, tests, a build, and the database security tests against a fresh
+local Supabase. A red ✗ on a pull request means something needs
 fixing before merging.
 
 ---
@@ -56,6 +89,18 @@ npm run typecheck
 npm run lint                 # ESLint (npm run format to fix formatting)
 npm run build
 ```
+
+Local database (needs Docker):
+
+```bash
+npm run db:start             # local Supabase; prints the local URL and anon key for .env.local
+npm run db:reset             # re-applies every migration from scratch
+npm run db:test              # Row Level Security tests in supabase/tests
+npm run db:types             # regenerates src/lib/database.types.ts after a schema change
+```
+
+Every schema change is a new file in `supabase/migrations/`. Never edit one
+that has already been applied.
 
 Code is organised by feature under `src/features/<feature>/`. Shared UI pieces
 live in `src/components/ui/`, helpers in `src/lib/`.

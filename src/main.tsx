@@ -13,7 +13,7 @@ applySystemTheme();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App supabaseConfigured={supabase !== null} />
+      <App client={supabase} />
     </QueryClientProvider>
   </StrictMode>,
 );
