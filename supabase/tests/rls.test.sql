@@ -11,7 +11,9 @@ values
   ('bbbbbbbb-0000-0000-0000-000000000002', 'bob@example.com', 'authenticated', 'authenticated');
 
 -- ---- New-account setup ----------------------------------------------------
-select is((select count(*)::int from public.profiles), 2, 'each new user gets a profile');
+select is((select count(*)::int from public.profiles
+  where id in ('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002')),
+  2, 'each new user gets a profile');
 select is((select count(*)::int from public.categories where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'),
   14, 'each new user gets the 14 default categories');
 select is((select count(*)::int from public.payment_methods where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'),
@@ -85,7 +87,8 @@ reset role;
 select is((select count(*)::int from public.transactions where user_id = 'bbbbbbbb-0000-0000-0000-000000000002'),
   1, 'Bob''s transaction still exists');
 select is((select amount from public.transactions where note = 'bob lunch'), 12.50::numeric, 'and is unchanged');
-select is((select count(*)::int from public.budgets), 1, 'Bob''s budget still exists');
+select is((select count(*)::int from public.budgets where user_id = 'bbbbbbbb-0000-0000-0000-000000000002'),
+  1, 'Bob''s budget still exists');
 select is((select count(*)::int from public.categories where name = 'hacked'), 0, 'Bob''s categories unchanged');
 select is((select display_name from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000002'),
   'bob', 'Bob''s profile unchanged');

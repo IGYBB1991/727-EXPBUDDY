@@ -1,17 +1,28 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleAlert } from "lucide-react";
+import { CalendarClock, CircleAlert, Wallet } from "lucide-react";
 import { useMemo } from "react";
 
+import { AppShell } from "@/app/app-shell";
+import { useRoute } from "@/app/router";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ToastProvider } from "@/components/ui/toast";
 import { makeSendLink } from "@/features/auth/send-link";
 import { SignInPage } from "@/features/auth/sign-in-page";
 import { useSession } from "@/features/auth/use-session";
 import { HomePage } from "@/features/home/home-page";
+import { ComingSoon } from "@/features/placeholder/coming-soon";
+import { SettingsPage } from "@/features/settings/settings-page";
+import { ExpenseSheetProvider } from "@/features/transactions/expense-sheet";
+import { TransactionsPage } from "@/features/transactions/transactions-page";
 import type { Db } from "@/lib/supabase";
 
 export function App({ client }: { client: Db | null }) {
   if (!client) return <MissingSettings />;
-  return <SignedInGate client={client} />;
+  return (
+    <ToastProvider>
+      <SignedInGate client={client} />
+    </ToastProvider>
+  );
 }
 
 function SignedInGate({ client }: { client: Db }) {
@@ -29,16 +40,48 @@ function SignedInGate({ client }: { client: Db }) {
   }
   if (session.status === "signed-out") return <SignInPage sendLink={sendLink} />;
 
+  const email = session.session.user.email ?? "";
+  const signOut = async () => {
+    await client.auth.signOut();
+    // Forget the previous user's data.
+    queryClient.clear();
+  };
+
   return (
-    <HomePage
-      email={session.session.user.email ?? ""}
-      onSignOut={async () => {
-        await client.auth.signOut();
-        // Forget the previous user's data.
-        queryClient.clear();
-      }}
-    />
+    <ExpenseSheetProvider>
+      <AppShell email={email} onSignOut={signOut}>
+        <Screen email={email} onSignOut={signOut} />
+      </AppShell>
+    </ExpenseSheetProvider>
   );
+}
+
+function Screen({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+  const route = useRoute();
+  switch (route) {
+    case "/transactions":
+      return <TransactionsPage />;
+    case "/budgets":
+      return (
+        <ComingSoon
+          title="Budgets"
+          icon={Wallet}
+          text="Monthly budgets per category arrive in the next phase."
+        />
+      );
+    case "/recurring":
+      return (
+        <ComingSoon
+          title="Recurring"
+          icon={CalendarClock}
+          text="Recurring expenses arrive in a later phase."
+        />
+      );
+    case "/settings":
+      return <SettingsPage email={email} onSignOut={onSignOut} />;
+    default:
+      return <HomePage />;
+  }
 }
 
 function MissingSettings() {
