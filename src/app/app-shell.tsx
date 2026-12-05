@@ -6,9 +6,10 @@ import {
   Plus,
   Settings,
   Wallet,
+  WifiOff,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useExpenseSheet } from "@/features/transactions/expense-sheet";
@@ -60,6 +61,7 @@ export function AppShell({
       </aside>
 
       <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12">
+        <OfflineBanner />
         {children}
       </main>
 
@@ -116,5 +118,33 @@ function NavLink({
       <Icon aria-hidden className="size-5" />
       {item.label}
     </Link>
+  );
+}
+
+function subscribeOnline(onChange: () => void) {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+}
+
+/** Explains why nothing loads or saves while the phone has no connection. */
+function OfflineBanner() {
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
+  if (online) return null;
+  return (
+    <p role="status" className="bg-muted mb-4 flex items-start gap-2 rounded-lg border p-3 text-sm">
+      <WifiOff aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span>
+        You're offline. New expenses and changes need a connection. ExpBuddy picks up again as soon as you're
+        back online.
+      </span>
+    </p>
   );
 }
