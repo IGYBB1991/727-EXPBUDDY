@@ -5,8 +5,8 @@ how much you've spent this month, how much is left, and whether you're on track.
 Singapore dollars, Singapore time.
 
 Built with React, Vite, Tailwind and Supabase, hosted on Vercel. It's being
-built in phases (see the spec). So far: **Phase 1, sign-in and database**.
-You can sign in with an emailed link and see your default categories.
+built in phases (see the spec). So far: **Phase 2, logging and finding expenses**.
+You can sign in with an emailed link, add expenses in a few taps, find and edit them, and manage your categories and payment methods.
 
 ---
 
